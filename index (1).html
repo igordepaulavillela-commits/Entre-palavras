@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entre Palavras</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:ital,wght@0,400;0,800;1,400&display=swap">
+<style>
+/* Um verbete de dicionário: papel frio, tinta azul-noite, marca-texto para a verdade. Coluna única, mobile primeiro. */
+:root{--bg:#eceff8;--card:#fff;--ink:#171b3d;--soft:#585d80;--line:#cfd4ea;--blue:#2e43d6;--on-blue:#fff;--mark:#ffdc4a;--on-mark:#2a2300;--red:#c22f45;--green:#17764a;
+  --serif:'Literata',Georgia,serif;--sans:'Atkinson Hyperlegible',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10122a;--card:#1a1d3d;--ink:#eef0ff;--soft:#a9aed3;--line:#343963;--blue:#8c9cff;--on-blue:#0d1030;--mark:#ffd23f;--on-mark:#2a2300;--red:#ff8494;--green:#63d7a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10122a;--card:#1a1d3d;--ink:#eef0ff;--soft:#a9aed3;--line:#343963;--blue:#8c9cff;--on-blue:#0d1030;--mark:#ffd23f;--on-mark:#2a2300;--red:#ff8494;--green:#63d7a0;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+#app{max-width:560px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.serif{font-family:var(--serif);text-wrap:balance}
+h2{font-size:1.5rem}
+.soft{color:var(--soft);font-size:.92rem}
+.stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+button{font:700 1rem var(--sans);min-height:52px;padding:10px 18px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--on-blue);cursor:pointer}
+button.ghost{background:transparent;color:var(--blue)}
+button.small{min-height:40px;padding:4px 12px;font-size:.9rem}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+input,select,textarea{font:1rem var(--sans);width:100%;min-height:50px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.92rem}
+.logo{font-family:var(--serif);font-size:clamp(2.8rem,14vw,4.2rem);line-height:.98;font-weight:800;letter-spacing:-.02em}
+.logo span{background:linear-gradient(transparent 62%,var(--mark) 62%,var(--mark) 92%,transparent 92%)}
+.headword{font-family:var(--serif);font-weight:800;font-size:clamp(2rem,11vw,3.2rem);line-height:1.05;overflow-wrap:anywhere}
+.pron{font-family:var(--serif);font-style:italic;color:var(--soft)}
+.entry{border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 0}
+.timer{display:flex;align-items:center;gap:10px;font:700 1.6rem var(--sans);font-variant-numeric:tabular-nums;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}
+.bar{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .25s linear}
+.timer.low{color:var(--red)}.timer.low i{background:var(--red)}
+.sense{display:flex;gap:12px;text-align:left;width:100%;background:var(--card);color:var(--ink);border:2px solid var(--line);font:400 1.08rem/1.45 var(--serif);padding:14px}
+.sense b{font-size:1.2rem;color:var(--blue)}
+.sense[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.sense:disabled{opacity:.6}
+.result{font-family:var(--serif);animation:in .5s both}
+.result.true{background:var(--mark);color:var(--on-mark);border-color:var(--mark)}
+.result.true .soft{color:var(--on-mark)}
+.tag{display:inline-block;font:700 .75rem var(--sans);text-transform:uppercase;letter-spacing:.06em}
+.result.system .tag{color:var(--red)}
+@keyframes in{from{opacity:.2;transform:translateY(10px)}to{opacity:1;transform:none}}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.av{font-size:1.5rem;width:2rem;text-align:center}
+.pts{font-variant-numeric:tabular-nums;font-weight:700}
+.gain{color:var(--green);font-size:.9rem}
+.ok{color:var(--green)}.no{color:var(--soft)}
+.code{font:800 2.4rem var(--sans);letter-spacing:.2em}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;text-align:center}
+.podium div{background:var(--card);border:1px solid var(--line);border-radius:12px 12px 0 0;padding:10px 4px;overflow-wrap:anywhere}
+.podium .p1{background:var(--mark);color:var(--on-mark);padding-block:34px 14px}
+.podium .p2{padding-block:20px 10px}
+.avatars{display:flex;flex-wrap:wrap;gap:6px}
+.avatars button{min-height:48px;width:48px;padding:0;font-size:1.5rem;background:var(--card);border-color:var(--line)}
+.avatars button[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.banner{background:var(--mark);color:var(--on-mark);border-radius:10px;padding:8px 12px;font-size:.9rem}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;z-index:20}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<main id="app"><p>Carregando…</p></main>
+<div id="toast" role="status" hidden></div>
+<script>
+window.EP_CONFIG = {"apiKey":"AIzaSyA4AJKa4tJLOK6IqUBDlvUAnbuZNgUXgug","authDomain":"entre-palavras-57ec7.firebaseapp.com","projectId":"entre-palavras-57ec7","appId":"1:601402141064:web:e0cf03d2a22d747c1a323d"};
+</script>
+<script>
+/* Banco de palavras: "Entre Palavras - 500 palavras difíceis e raras (edição revisada)", enviado pelo autor do jogo,
+   com correções aprovadas por ele (Cecém, Cercilho e Desfastio corrigidas; Arreitar e Bacia retiradas).
+   Correções aprovadas: Cecém, Cercilho e Desfastio redefinidas; Arreitar e Bacia retiradas.
+   Formato: palavra|significado. Pronúncia, origem e exemplo são opcionais (EXTRAS). */
+(function (root) {
+const RAW = `
+Abalroamento|Choque violento entre embarcações ou veículos.
+Abantesma|Aparição ou figura fantasmagórica; pessoa de aspecto muito pálido e abatido.
+Abderitismo|Insensatez ou tolice atribuída aos habitantes da antiga Abdera.
+Abigeato|Furto de animais, especialmente gado.
+Abroquelar|Proteger-se ou resguardar-se como quem se cobre com um escudo.
+Abscôndito|Oculto, escondido ou de difícil localização.
+Acaçapar|Achatar ou comprimir; também, esconder-se ou agachar-se.
+Acareação|Confronto entre depoimentos para esclarecer contradições.
+Acédia|Apatia espiritual ou desânimo profundo, especialmente na tradição monástica.
+Acedioso|Marcado por apatia, indolência ou abatimento espiritual.
+Acerbo|Áspero, cruel ou de sabor intensamente amargo.
+Acídia|Forma variante de acédia: abatimento, indolência ou torpor espiritual.
+Acrasia|Fraqueza da vontade que leva alguém a agir contra o próprio juízo.
+Acrimônia|Aspereza ou severidade no trato; amargor figurado.
+Acroterion|Pedestal ou ornamento colocado no vértice ou nas extremidades de um frontão.
+Adarve|Caminho estreito no alto de uma muralha, usado para ronda e defesa.
+Adelfogamia|Casamento entre irmãos; união matrimonial entre pessoas irmãs.
+Adipocera|Substância cerosa formada pela transformação de gordura em cadáveres em certas condições.
+Adjutório|Ajuda ou auxílio prestado a alguém.
+Adrede|De propósito, intencionalmente ou com premeditação.
+Adstrição|Ato ou efeito de apertar, restringir ou vincular.
+Adufe|Pandeiro quadrado tradicional, especialmente na música portuguesa.
+Adunco|Curvado em forma de gancho ou de bico de ave de rapina.
+Afanar|Furtar ou apropriar-se de algo com destreza.
+Aférese|Supressão de som ou sílaba no início de uma palavra.
+Aforamento|Concessão do domínio útil de um imóvel mediante pagamento de foro.
+Agalma|Objeto artístico ou imagem que desperta admiração; termo filosófico para objeto de desejo.
+Agnato|Que não possui mandíbulas; grupo de vertebrados sem mandíbula.
+Agnosia|Incapacidade de reconhecer estímulos apesar de os órgãos sensoriais funcionarem.
+Agra|Campo cultivado ou terreno agrícola, em uso antigo.
+Agraço|Uva ainda verde; por extensão, fruto ou coisa de sabor muito ácido.
+Agrafia|Perda adquirida da capacidade de escrever, geralmente por lesão cerebral.
+Aguazil|Antigo oficial de justiça ou agente de autoridade.
+Alabê|Músico responsável por tocar atabaques em cerimônias de candomblé.
+Alcaide|Governador ou responsável pela defesa de uma fortaleza.
+Alcândora|Vestimenta ampla e comprida, semelhante a uma túnica.
+Alcíone|Ave marinha associada, na mitologia, à calmaria do mar; também, nome de ave.
+Alcíoneu|Relativo a Alcíone; por extensão, ser antigo ou gigantesco da mitologia.
+Alfarrábio|Livro antigo, geralmente volumoso ou de aspecto envelhecido.
+Algaravia|Fala confusa ou incompreensível; linguagem estrangeira não entendida.
+Algesia|Sensibilidade à dor.
+Alígero|Que possui asas ou é provido de asas.
+Alípede|Que tem asas nos pés; epíteto mitológico de Mercúrio.
+Almagra|Pigmento vermelho terroso; ocre vermelho.
+Almocreve|Antigo condutor de animais de carga e mercadorias.
+Almofala|Acampamento ou arraial militar, em uso histórico.
+Almofariz|Recipiente resistente usado para triturar substâncias com um pilão.
+Almotacé|Antigo fiscal municipal de pesos, medidas e abastecimento.
+Almude|Antiga medida de capacidade para líquidos ou cereais.
+Alodinia|Percepção de dor provocada por estímulo normalmente não doloroso.
+Alpendrada|Conjunto ou estrutura de alpendres.
+Alquebrado|Enfraquecido, curvado ou abatido pelo esforço ou pela idade.
+Alvíssaras|Recompensa ou gratificação dada a quem traz boa notícia.
+Amalucado|Que apresenta comportamento excêntrico ou pouco sensato.
+Amartelar|Martelar repetidamente; importunar com insistência.
+Amaurose|Perda total ou quase total da visão, sem lesão aparente do olho.
+Ambages|Rodeios ou circunlóquios usados para evitar uma afirmação direta.
+Amblíope|Pessoa com redução da acuidade visual, especialmente por ambliopia.
+Amurada|Parede lateral elevada de uma embarcação.
+Anábase|Marcha ou expedição para o interior de uma região; ascensão ou progressão.
+Anáclise|Dependência sintática de uma palavra em relação a outra.
+Anacorese|Retiro ou afastamento do convívio social, especialmente por motivo religioso.
+Anacoreta|Pessoa que vive isolada por devoção religiosa.
+Anacusia|Surdez total.
+Anátema|Condenação solene; pessoa ou coisa declarada maldita ou execrável.
+Ancoreta|Pequeno barril usado para transportar líquidos.
+Anemógrafo|Instrumento que registra a velocidade ou direção do vento.
+Anemômetro|Instrumento que mede a velocidade do vento.
+Anfigúri|Discurso ou escrito sem sentido claro, marcado por confusão e absurdo.
+Anfractuosidade|Cavidade, reentrância ou sinuosidade irregular.
+Anfractuoso|Cheio de curvas, reentrâncias ou irregularidades sinuosas.
+Anisocoria|Desigualdade no diâmetro das pupilas.
+Anódino|Sem efeito relevante; inofensivo ou desprovido de interesse.
+Anquirina|Proteína que conecta proteínas da membrana celular ao citoesqueleto.
+Antelóquio|Discurso ou texto introdutório que precede uma exposição.
+Antífrase|Figura de linguagem em que se diz o contrário do que se quer dar a entender.
+Antístrofe|Na poesia coral grega, parte que correspondia à estrofe; repetição em sentido contrário.
+Apagógico|Relativo a demonstração indireta que conduz a uma conclusão pela impossibilidade da alternativa.
+Apanágio|Privilégio ou atributo considerado próprio de alguém ou de algo.
+Aplustre|Ornamento em forma de leque colocado na popa de navios antigos.
+Apódose|Oração principal de uma construção condicional; parte que exprime a consequência.
+Apofonia|Alternância de vogais dentro de uma família de palavras.
+Apostema|Acúmulo localizado de pus; abscesso.
+Apotegma|Máxima breve e memorável, geralmente atribuída a pessoa ilustre.
+Apotropaico|Que se acredita afastar o mal ou a má sorte.
+Aranzel|Discurso longo, enfadonho e confuso.
+Areflexia|Ausência de reflexos.
+Aríete|Máquina de guerra antiga usada para romper portões ou muralhas.
+Arpéu|Gancho de ferro usado para prender ou abordar embarcações.
+Arrebatamento|Êxtase ou elevação súbita do espírito; também, tomada violenta.
+Arrebol|Coloração avermelhada do céu ao amanhecer ou entardecer.
+Arrebolar|Tornar avermelhado ou colorir com tons de arrebol.
+Arrelevo|Relevo ou saliência que se destaca numa superfície.
+Artemón|Vela auxiliar de embarcação antiga, colocada na parte dianteira.
+Asseidade|Condição de existir por si mesmo, sem depender de outra causa.
+Asterixis|Movimento involuntário de tremor ou queda breve da postura das mãos.
+Ataxia|Falta de coordenação dos movimentos voluntários.
+Atelêutico|Que não alcança finalidade ou conclusão; incompleto quanto ao fim.
+Aticismo|Elegância concisa e refinada associada ao estilo ático.
+Atilho|Feixe ou conjunto de objetos amarrados.
+Atimia|Ausência ou diminuição de ânimo; falta de disposição afetiva.
+Aulético|Relativo ao aulo, instrumento de sopro da Antiguidade grega.
+Axiologia|Estudo filosófico dos valores.
+Azinhavre|Camada esverdeada que se forma sobre o cobre ou o bronze.
+Bacorejar|Pressentir ou farejar algo ainda não claramente percebido.
+Balandra|Embarcação pequena de um mastro; também, vestimenta ampla em uso regional.
+Balandrau|Capa ou vestimenta ampla, geralmente usada em cerimônias.
+Baldão|Mancha, nódoa ou desonra moral.
+Baldaquino|Cobertura ornamental sustentada por colunas sobre altar, trono ou leito.
+Báratro|Abismo profundo; na mitologia grega, fosso em Atenas.
+Barbacã|Obra avançada de fortificação que protege uma entrada ou muralha.
+Barregã|Concubina ou companheira não casada, em uso antigo.
+Batelão|Embarcação chata usada para transporte em águas interiores.
+Batracomiomaquia|Combate burlesco entre rãs e ratos, tema de poema satírico antigo.
+Batráquio|Relativo aos anfíbios da ordem dos anuros, como sapos e rãs.
+Beldade|Mulher de grande beleza.
+Belígero|Que faz guerra ou é inclinado à guerra.
+Beneplácito|Consentimento ou aprovação formal.
+Bergantim|Embarcação à vela de dois mastros, usada historicamente.
+Bescambeta|Pessoa desajeitada ou que caminha com dificuldade.
+Bislau|Indivíduo simplório ou pouco inteligente, em uso popular antigo.
+Bissílabo|Palavra ou verso composto de duas sílabas.
+Bojador|Que se projeta para fora; saliente.
+Bolina|Peça ou técnica náutica relacionada à navegação contra o vento.
+Borborema|Nome de origem indígena associado a planalto e região do Nordeste brasileiro.
+Borborigmo|Ruído produzido pelo movimento de gases e líquidos no intestino.
+Boreste|Lado direito de uma embarcação, olhando da popa para a proa.
+Braguilha|Abertura na parte dianteira das calças.
+Bródio|Banquete ou refeição farta e festiva.
+Bucentauro|Embarcação cerimonial veneziana; figura híbrida de homem e touro na mitologia.
+Bulcão|Massa volumosa de nuvens; grande nuvem escura.
+Cábrea|Máquina flutuante ou estrutura para içar cargas pesadas.
+Cachola|Peça ou extremidade superior de certos mastros e estruturas.
+Caciz|Chefe ou autoridade local em certas sociedades islâmicas históricas.
+Cacófato|Som desagradável produzido pelo encontro de sílabas ou palavras.
+Cafarnaum|Lugar de grande confusão ou desordem.
+Calafetagem|Vedação das frestas de uma embarcação com estopa e material impermeável.
+Calcedônia|Variedade microcristalina de quartzo, frequentemente usada como gema.
+Caligem|Neblina espessa ou escuridão atmosférica.
+Caliginoso|Escuro, nebuloso ou de difícil percepção.
+Calipígio|Que possui nádegas consideradas bem formadas.
+Camilha|Pequena cama ou leito estreito.
+Canícula|Período de calor intenso, especialmente no auge do verão.
+Capitoso|Que embriaga ou entorpece; também, arrogante.
+Caramunha|Queixa insistente, lamento ou expressão de tristeza.
+Carenagem|Revestimento externo que reduz a resistência do ar ou da água.
+Carlinga|Encaixe ou base em que se fixa o mastro de uma embarcação.
+Carpideira|Mulher contratada para chorar em cerimônias fúnebres.
+Catábase|Descida simbólica ou mítica ao mundo subterrâneo.
+Catadura|Expressão do rosto; aspecto ou semblante.
+Catafalco|Estrado ou armação ornamental sobre a qual se coloca um caixão em cerimônia fúnebre.
+Catafático|Que afirma atributos positivos sobre o divino ou o absoluto.
+Cecém|Açucena, o lírio-branco.
+Cenestesia|Percepção global das sensações internas do próprio corpo.
+Cenobita|Monge que vive em comunidade religiosa.
+Cenobitismo|Forma de vida monástica comunitária.
+Cenotáfio|Monumento funerário que não contém os restos mortais da pessoa homenageada.
+Ceratoide|Que tem aspecto de chifre ou é semelhante à córnea.
+Cercilho|Tonsura usada por alguns monges.
+Cernícalo|Ave de rapina de pequeno porte, semelhante ao falcão.
+Cetraria|Arte ou prática de caçar com aves de rapina.
+Chalacear|Fazer gracejos ou zombarias.
+Choldra|Multidão considerada desprezível ou desordeira.
+Ciclópico|Gigantesco ou construído com blocos enormes, como as obras atribuídas aos ciclopes.
+Cinéreo|Da cor das cinzas; acinzentado.
+Cizânia|Discórdia provocada entre pessoas; planta daninha semelhante ao joio.
+Claudicante|Que manca; por extensão, vacilante ou inconsistente.
+Clípeo|Escudo circular usado na Antiguidade.
+Clorose|Amarelecimento de tecidos vegetais por falta de clorofila.
+Coetâneo|Que pertence à mesma época; contemporâneo.
+Colimador|Dispositivo que produz ou orienta feixes paralelos de radiação ou luz.
+Comburente|Substância que permite ou intensifica a combustão.
+Comensalidade|Prática social de comer em conjunto.
+Cominação|Ameaça de pena ou sanção, especialmente em linguagem jurídica.
+Conculcar|Pisar ou calcar; desprezar ou violar um direito.
+Conoide|Que tem forma semelhante à de um cone.
+Conúbio|Casamento ou união conjugal.
+Corifeu|Chefe do coro na tragédia grega; líder de um grupo.
+Coxia|Passagem lateral ou corredor estreito; em teatro, espaço entre plateia e palco.
+Crisíparo|Que produz ou contém ouro; termo raro de uso especializado.
+Crisografia|Arte de escrever ou decorar com letras douradas.
+Culteranismo|Estilo literário rebuscado, de sintaxe complexa e vocabulário erudito.
+Cunctatório|Que adia ou protela; que procede com demora deliberada.
+Dacriorreia|Fluxo excessivo de lágrimas.
+Dáctilo|Pé métrico formado por uma sílaba longa ou tônica seguida de duas breves ou átonas.
+Dársena|Bacia abrigada de um porto destinada a embarcações.
+Deísmo|Doutrina que admite um criador, mas rejeita intervenção divina contínua.
+Deliquescência|Propriedade de absorver umidade do ar até dissolver-se nela.
+Demiurgo|Princípio ou entidade ordenadora do universo em certas filosofias.
+Demótico|Relativo à linguagem ou escrita popular de uma sociedade.
+Dendrocronologia|Método de datação baseado nos anéis de crescimento das árvores.
+Dendrometria|Medição das dimensões das árvores.
+Desafeição|Falta de afeição; aversão ou perda de simpatia.
+Desazo|Falta de jeito, habilidade ou oportunidade.
+Desfastio|Apetite; bom humor; distração.
+Diatribe|Discurso ou texto de crítica violenta e agressiva.
+Didascália|Indicação cênica ou instrução presente em texto teatral.
+Dipsia|Sede intensa ou necessidade anormal de beber.
+Dipsomania|Impulso recorrente e intenso para consumir bebidas alcoólicas.
+Disfemismo|Expressão deliberadamente mais rude ou depreciativa que substitui outra neutra.
+Disgeusia|Alteração ou distorção do paladar.
+Disquisição|Exame ou discussão minuciosa de um assunto.
+Dodecassílabo|Verso composto por doze sílabas métricas.
+Dolicocéfalo|Que possui crânio relativamente alongado.
+Dromomania|Impulso patológico ou irresistível para viajar ou caminhar.
+Ecdise|Muda periódica do exoesqueleto ou revestimento externo de certos animais.
+Ecdótica|Estudo crítico e preparação de edições de textos.
+Ectipo|Forma derivada ou reprodução de um tipo original.
+Ectoplasma|Substância hipotética associada a manifestações espirituais; em biologia celular, parte externa do citoplasma.
+Elocubrário|Relativo a elucubrações; termo raro e pouco corrente.
+Emanatismo|Doutrina segundo a qual tudo procede de um princípio por emanação.
+Embasbacar|Deixar alguém espantado ou atônito.
+Enantiomorfia|Propriedade de duas formas serem imagens especulares não sobreponíveis.
+Entelequia|Realização plena de uma potencialidade; princípio de atualização de um ser.
+Entimema|Silogismo abreviado em que uma premissa fica subentendida.
+Enxúndia|Gordura ou tecido adiposo de certos animais; gordura corporal.
+Epítrito|Pé métrico da poesia antiga cuja proporção entre sílabas longas e breves é de quatro para três.
+Epizeuxe|Repetição imediata de uma palavra para dar ênfase.
+Erística|Arte de argumentar visando vencer uma disputa, não necessariamente encontrar a verdade.
+Escandir|Separar e contar sílabas métricas de um verso.
+Escatologia|Doutrina sobre os acontecimentos finais; em outro uso, estudo dos excrementos.
+Escatológico|Relativo ao destino final do mundo ou da humanidade.
+Escrófula|Forma antiga de designar inflamação ou aumento de gânglios, especialmente cervicais.
+Esotérico|Reservado a um grupo restrito; de compreensão difícil ou iniciática.
+Estai|Cabo que sustenta mastros no sentido longitudinal.
+Estibordo|Lado direito de uma embarcação; variante de boreste.
+Estilicídio|Gotejamento contínuo de água, especialmente de telhado ou beiral.
+Estipêndio|Pagamento ou remuneração por serviço prestado.
+Estípite|Caule ou suporte alongado, especialmente de certas palmeiras e fungos.
+Estrídulo|Que produz som agudo, áspero ou penetrante.
+Eutaxia|Boa ordem ou disposição harmoniosa de elementos.
+Eutrapelia|Moderação espirituosa no humor e na conversação.
+Exórdio|Parte inicial de um discurso, destinada a introduzir o assunto.
+Falangeta|Pequeno osso que compõe a extremidade dos dedos.
+Falcífero|Que tem forma de foice ou é provido de estruturas curvas como foices.
+Farináceo|Que tem aspecto, consistência ou composição semelhante à farinha.
+Fautor|Aquele que favorece, apoia ou promove uma causa.
+Fenícola|Que habita ou cresce em palmeiras do gênero Phoenix.
+Filáucia|Amor-próprio excessivo; vaidade.
+Filigrana|Trabalho ornamental delicado feito com fios finos de metal.
+Fistuloso|Que apresenta fístula ou cavidade em forma de canal.
+Flabelo|Abano cerimonial, geralmente em forma de leque.
+Flebite|Inflamação de uma veia.
+Flebotomia|Abertura de uma veia para retirada de sangue.
+Fleuma|Calma imperturbável; lentidão de reação.
+Fosforescência|Emissão de luz que persiste após cessar a excitação que a provocou.
+Fosseta|Pequena cavidade ou depressão numa superfície.
+Fricativa|Consoante produzida pela passagem do ar por uma estreita abertura.
+Fronde|Rebelião ou movimento de oposição à autoridade.
+Fulcro|Ponto de apoio em torno do qual algo se equilibra ou gira.
+Galhardete|Bandeirola estreita e comprida, geralmente triangular.
+Galimatias|Discurso confuso, incoerente ou sem sentido.
+Gamacismo|Dificuldade ou alteração na articulação do som da letra g.
+Gárrulice|Tagarelice ou fala excessiva.
+Gávea|Plataforma elevada no mastro de uma embarcação.
+Gazua|Instrumento usado para abrir fechaduras sem a chave.
+Gimnosperma|Planta cujas sementes não ficam encerradas em fruto.
+Glabro|Desprovido de pelos ou de asperezas.
+Glauco|De cor verde-azulada ou azul-acinzentada.
+Glíptica|Arte de gravar pedras preciosas ou materiais duros.
+Grangear|Conquistar ou obter por esforço; granjear.
+Grés|Rocha sedimentar ou cerâmica dura e pouco porosa.
+Gualdrope|Cabo ou corda usada em manobras náuticas.
+Hagiografia|Biografia de santos ou relato de suas virtudes e milagres.
+Hápax|Palavra ou forma que ocorre uma única vez num corpus ou obra.
+Hapax legomenon|Palavra ou expressão registrada apenas uma vez em determinado texto ou corpus.
+Háplico|Simples ou não duplicado; termo de uso técnico.
+Haplografia|Omissão acidental de uma letra ou sequência repetida num texto.
+Haplologia|Supressão de uma de duas sílabas semelhantes ou idênticas próximas.
+Hecatombe|Sacrifício de muitas vítimas; grande mortandade ou desastre.
+Hendíadis|Figura em que uma ideia é expressa por dois substantivos coordenados.
+Heteróclito|Irregular, excêntrico ou que foge às regras comuns.
+Hialoide|Que tem aspecto semelhante ao vidro.
+Hidrófito|Planta adaptada a viver na água ou em ambientes muito úmidos.
+Hidropisia|Acúmulo anormal de líquido em cavidades ou tecidos do corpo.
+Hierofania|Manifestação do sagrado em objeto, lugar ou acontecimento.
+Hipálage|Figura de linguagem que transfere a um termo uma característica pertencente logicamente a outro.
+Hiperestesia|Sensibilidade exagerada a estímulos.
+Hipogeu|Construção subterrânea, especialmente câmara funerária.
+Hiposmia|Diminuição da capacidade de sentir cheiros.
+Hipóstase|Substância ou realidade fundamental; em teologia, pessoa ou subsistência.
+Hirsutismo|Crescimento excessivo de pelos em padrão considerado masculino.
+Holófrase|Expressão formada por uma única palavra que equivale a uma frase inteira.
+Homeoteleuto|Semelhança de terminações em palavras ou membros de uma frase.
+Iatrogenia|Efeito prejudicial causado por intervenção ou tratamento médico.
+Icnografia|Representação em planta ou desenho da disposição de um edifício.
+Iconoclastia|Rejeição ou destruição de imagens religiosas ou símbolos consagrados.
+Iconóstase|Parede de ícones que separa o santuário da nave em igrejas orientais.
+Ictiófago|Que se alimenta de peixes.
+Ictiologia|Estudo científico dos peixes.
+Idiolecto|Conjunto de hábitos linguísticos próprios de um indivíduo.
+Imbrífero|Que traz ou produz chuva; chuvoso.
+Incoercível|Que não pode ser contido ou reprimido.
+Increado|Que não foi criado; que existe sem origem temporal.
+Inefabilidade|Qualidade do que não pode ser expresso adequadamente por palavras.
+Inefável|Que não pode ser expresso adequadamente por palavras.
+Inexorável|Que não se deixa demover por súplicas; inflexível.
+Inópia|Pobreza extrema; falta ou escassez.
+Insídia|Armadilha ou cilada preparada de maneira dissimulada.
+Isagoge|Introdução ou exposição preliminar a uma ciência ou disciplina.
+Isóbara|Linha que une pontos de igual pressão atmosférica.
+Isóclina|Linha ou curva que reúne pontos de igual inclinação.
+Isoglossa|Linha que delimita a distribuição geográfica de um traço linguístico.
+Isomorfia|Correspondência estrutural entre objetos ou sistemas.
+Jactância|Vanglória ou ostentação das próprias qualidades.
+Jalde|Amarelo intenso ou dourado, em uso antigo.
+Jusante|Direção para onde corre a água de um rio.
+Kenosis|Conceito teológico de esvaziamento ou renúncia de atributos divinos.
+Lacunar|Que apresenta lacunas, falhas ou interrupções.
+Ladário|Lamento ou queixa prolongada; também, ladainha.
+Lambdacismo|Alteração na articulação do som representado pela letra l.
+Lambel|Peça heráldica em forma de faixa com pontas pendentes.
+Lambrequim|Ornamento recortado aplicado a beirais, toldos ou cortinas.
+Latescente|Que se torna ou parece leitoso.
+Lazúli|Pedra azul intensa, geralmente na expressão lápis-lazúli.
+Lene|Suave, brando ou pouco intenso.
+Lenticular|Que tem forma de lente ou lentilha.
+Lepidóptero|Inseto da ordem das borboletas e mariposas.
+Lepidose|Descamação da pele em pequenas escamas.
+Leptossômico|De constituição corporal longilínea e delgada.
+Letífero|Que causa morte ou é mortal.
+Liliputiano|Extremamente pequeno; relativo à ilha imaginária de Lilipute.
+Limnologia|Estudo científico das águas continentais, como lagos e lagoas.
+Lítico|Relativo à pedra ou à indústria de instrumentos de pedra.
+Lívido|De cor pálida ou azulada, especialmente por frio, susto ou doença.
+Lunação|Intervalo entre duas luas novas consecutivas.
+Macilento|Muito magro e pálido, com aparência doentia.
+Macróbio|Pessoa que viveu por tempo excepcionalmente longo.
+Malandro|Em certos usos antigos, indivíduo astuto ou de vida ociosa.
+Megalítico|Relativo a monumentos construídos com grandes pedras.
+Melisma|Grupo de várias notas cantadas sobre uma única sílaba.
+Melopeia|Qualidade musical ou melódica da linguagem poética.
+Menoscabo|Desprezo ou pouca consideração.
+Meridiano|Círculo máximo que passa pelos polos terrestres; também, relativo ao meio-dia.
+Mesana|Mastro situado mais à ré em certos navios de vários mastros.
+Mesóclise|Colocação do pronome átono no interior de uma forma verbal.
+Metátese|Transposição de sons ou letras dentro de uma palavra.
+Metempsicose|Doutrina da transmigração da alma de um corpo para outro.
+Metonímico|Relativo à metonímia, substituição de um termo por outro associado.
+Miasma|Emanação considerada nociva ou contaminante; odor desagradável.
+Miasmático|Relativo a miasma ou a emanação considerada nociva.
+Mirmecófago|Que se alimenta de formigas.
+Mirmecologia|Estudo científico das formigas.
+Misoneísmo|Aversão a novidades ou mudanças.
+Mnemotécnica|Conjunto de métodos para facilitar a memorização.
+Moitão|Peça com roldana usada para mudar a direção de um cabo.
+Monódia|Canto ou composição para uma só voz; lamentação fúnebre.
+Monogênese|Origem de algo a partir de uma única fonte ou linhagem.
+Morfossintaxe|Estudo integrado da forma das palavras e de sua organização na frase.
+Nefelibata|Pessoa sonhadora, alheia às preocupações práticas.
+Nictalopia|Dificuldade de enxergar em ambientes pouco iluminados.
+Nictêmero|Período de 24 horas que compreende um dia e uma noite.
+Nictitante|Que pisca ou se fecha rapidamente; relativo à membrana nictitante.
+Nimbar|Circundar a cabeça com auréola ou nimbo.
+Nimbo|Auréola representada ao redor da cabeça de figuras sagradas.
+Nimboestrato|Nuvem extensa e espessa que costuma produzir precipitação contínua.
+Nóxio|Nocivo ou prejudicial.
+Numinoso|Que provoca sensação de presença sagrada, misteriosa e poderosa.
+Oblato|Que é achatado nos polos ou apresenta forma achatada.
+Obnubilação|Obscurecimento da consciência ou da capacidade de percepção.
+Oclocracia|Governo exercido pela multidão desordenada.
+Ocnofilia|Apego excessivo a objetos ou posses, com dificuldade de descartá-los.
+Odinofagia|Dor ao engolir.
+Oligúria|Produção de urina em quantidade reduzida.
+Oliváceo|De cor semelhante à da azeitona.
+Ombromania|Fascínio ou interesse excessivo pela chuva; termo raro.
+Onagro|Asno selvagem asiático; também, antiga máquina de guerra que lançava projéteis.
+Onirismo|Estado de experiência mental semelhante ao sonho durante a vigília.
+Oniromancia|Suposta prática de prever o futuro por meio dos sonhos.
+Ontológico|Relativo ao ser e à existência.
+Oóforo|Estrutura ou organismo relacionado à produção ou ao transporte de óvulos.
+Orça|Direção de navegação próxima ao vento; manobra de aproximar a proa da direção do vento.
+Oréade|Ninfa mitológica que habita montanhas.
+Orictognosia|Estudo e identificação de minerais e fósseis.
+Oriflama|Estandarte ou bandeira de guerra; símbolo de combate.
+Ornitomancia|Adivinhação baseada na observação do voo ou comportamento das aves.
+Otalgia|Dor no ouvido.
+Oximoro|Combinação de termos aparentemente contraditórios.
+Paleografia|Estudo de escritas antigas e de documentos manuscritos históricos.
+Paleontologia|Estudo dos seres vivos do passado por meio de fósseis.
+Palimpsesto|Manuscrito cujo texto original foi raspado ou apagado para receber outro.
+Panglossiano|Excessivamente otimista, mesmo diante de evidências contrárias.
+Panteísmo|Doutrina que identifica Deus com a totalidade da natureza ou do universo.
+Paráclito|Consolador ou defensor; título atribuído ao Espírito Santo na tradição cristã.
+Paralaxe|Deslocamento aparente de um objeto quando observado de posições diferentes.
+Paralogismo|Raciocínio inválido cometido sem intenção de enganar.
+Parêmia|Provérbio ou máxima de caráter popular.
+Parênquima|Tecido formado por células relativamente pouco especializadas em plantas e animais.
+Párodo|Entrada do coro na tragédia grega; canto executado nessa entrada.
+Paronímia|Semelhança formal ou sonora entre palavras de significados diferentes.
+Pedometria|Medição e estudo quantitativo dos solos.
+Peregrino|Estranho, singular ou extraordinário; também, aquele que peregrina.
+Periclitação|Ato ou condição de estar em perigo.
+Perissologia|Repetição desnecessária de ideias ou palavras.
+Peristalse|Contração coordenada que impulsiona conteúdo ao longo de um tubo orgânico.
+Perístilo|Galeria de colunas que circunda um pátio ou espaço interno.
+Peroração|Parte final de um discurso, destinada a concluir e persuadir.
+Pirenóforo|Que produz ou contém pireno, núcleo aromático de certos compostos.
+Pirose|Sensação de queimação no esôfago, conhecida como azia.
+Pletora|Abundância excessiva; superabundância.
+Plúmbeo|Da cor do chumbo; pesado ou sombrio em sentido figurado.
+Pneumatologia|Estudo filosófico ou teológico dos espíritos e seres imateriais.
+Pogonotrofia|Cultivo ou crescimento da barba.
+Polímata|Pessoa que possui conhecimentos profundos em várias áreas.
+Pólipo|Organismo aquático de corpo cilíndrico com tentáculos; também, formação anormal de tecido.
+Poliptoto|Repetição de uma palavra em diferentes flexões gramaticais.
+Polissíndeto|Repetição intencional de conjunções para produzir efeito expressivo.
+Pontal|Altura interna de um navio entre a quilha e o convés.
+Pórex|Pequena abertura ou poro.
+Prolegômeno|Introdução preliminar que apresenta princípios necessários a um estudo.
+Proparoxítono|Vocábulo cuja sílaba tônica é a antepenúltima.
+Prosopeia|Representação de pessoa ou personagem por meio de descrição.
+Prosopopeia|Figura de linguagem que atribui fala ou ação humana a seres inanimados.
+Prótase|Parte inicial de uma construção condicional ou de uma narrativa dramática.
+Queratina|Proteína fibrosa que compõe estruturas como cabelos, unhas e camada externa da pele.
+Quiasmo|Disposição cruzada de elementos em estruturas paralelas.
+Quietismo|Doutrina espiritual que valoriza a quietude interior e a passividade contemplativa.
+Quimografia|Registro gráfico de movimentos ou variações fisiológicas.
+Quincôncio|Disposição de cinco elementos, quatro nos vértices e um no centro.
+Quiragra|Dor ou inflamação gotosa nas articulações da mão.
+Quiralgia|Dor na mão.
+Quironomia|Arte de dirigir coros ou marcar ritmo com gestos das mãos.
+Quiróptero|Mamífero da ordem dos morcegos.
+Rabulice|Argumentação sofística ou manobra verbal de advogado astuto.
+Rebarbativo|De aparência áspera, desagradável ou difícil de aceitar.
+Recôndito|Muito escondido, íntimo ou de difícil acesso.
+Recrudescência|Aumento renovado da intensidade de um fenômeno ou conflito.
+Redarguir|Responder a uma objeção com outra argumentação; refutar.
+Remanescente|Aquilo ou aquele que resta após uma separação ou destruição.
+Retorsão|Resposta a uma acusação usando argumento equivalente contra o acusador.
+Retrógrado|Que se move para trás ou apresenta movimento contrário ao habitual.
+Rizoma|Caule subterrâneo que cresce horizontalmente e emite raízes e brotos.
+Roda de proa|Peça estrutural que forma a extremidade dianteira do casco.
+Rupícola|Que vive ou cresce sobre rochas.
+Sardanápalo|Pessoa extremamente luxuosa, voluptuosa ou dada ao excesso.
+Saxícola|Que vive ou cresce entre pedras.
+Selenografia|Descrição e estudo da superfície da Lua.
+Selenologia|Estudo científico da Lua.
+Sialorreia|Produção ou saída excessiva de saliva.
+Sibilino|Enigmático, obscuro ou de interpretação difícil.
+Sifonóforo|Colônia de organismos marinhos aparentados às águas-vivas.
+Sinecura|Cargo remunerado que exige pouco ou nenhum trabalho efetivo.
+Singenesia|Origem ou formação conjunta; termo usado em contextos científicos específicos.
+Sismógrafo|Instrumento que registra movimentos do solo provocados por terremotos.
+Sistro|Instrumento musical de percussão usado no Egito antigo.
+Solenóglifo|Serpente peçonhenta com dentes inoculadores longos e móveis.
+Sotaina|Veste longa usada por membros do clero.
+Sotavento|Lado protegido do vento, oposto ao barlavento.
+Sub-repção|Obtenção de favor ou decisão mediante ocultação de informação relevante.
+Substrato|Base ou camada sobre a qual algo se apoia ou se desenvolve.
+Súpero|Situado acima; em botânica, ovário inserido acima do ponto de inserção das demais peças florais.
+Teofania|Manifestação ou aparição de uma divindade.
+Tergiversação|Uso de evasivas para evitar uma resposta ou posição clara.
+Tessela|Pequena peça usada para formar mosaicos.
+Tessitura|Organização ou textura de elementos; extensão confortável de uma voz.
+Tetrarquia|Governo dividido entre quatro autoridades.
+Teurgia|Prática ritual que busca operar ou invocar forças divinas.
+Tiflose|Cegueira ou perda da visão.
+Timpanismo|Distensão abdominal causada por acúmulo de gases.
+Tirocínio|Aprendizado prático ou período de experiência numa atividade.
+Tmesis|Separação de partes de uma palavra por inserção de outro elemento.
+Tonsura|Corte circular de cabelo, historicamente associado a religiosos.
+Transepto|Nave transversal de uma igreja que cruza a nave principal.
+Transubstanciação|Doutrina segundo a qual pão e vinho se convertem na substância do corpo e sangue de Cristo.
+Triclínio|Sala de refeições da casa romana, com leitos para reclinar.
+Tricologia|Estudo científico dos cabelos e pelos.
+Tríptico|Obra formada por três painéis articulados ou associados.
+Trissílabo|Palavra ou verso formado por três sílabas.
+Ubiquidade|Qualidade de estar presente em toda parte.
+Uliginoso|Pantanoso, encharcado ou próprio de terrenos úmidos.
+Ulotriquia|Condição de cabelo muito crespo ou encaracolado.
+Ultriz|Que vinga ou pune; vingadora.
+Umbráculo|Estrutura destinada a produzir sombra para plantas.
+Univocidade|Qualidade do que possui um único sentido ou interpretação.
+Vante|Direção da parte dianteira de uma embarcação.
+Vaticínio|Previsão ou profecia.
+Veleidade|Desejo passageiro ou intenção sem firmeza para agir.
+Vermículo|Pequeno verme; forma diminutiva de verme.
+Vernáculo|Língua própria de uma região ou comunidade.
+Vesânia|Loucura ou perturbação extrema da razão.
+Vespertino|Relativo ao fim da tarde.
+Vilipêndio|Ato de tratar alguém ou algo com desprezo ofensivo.
+Vindita|Vingança ou punição tomada por iniciativa própria.
+Virago|Mulher de aspecto ou comportamento considerado vigoroso; uso historicamente marcado.
+Voluta|Ornamento em espiral, comum em capitéis arquitetônicos.
+Xantocromia|Coloração amarelada de um líquido ou tecido.
+Xenofilia|Apreço ou atração por culturas e costumes estrangeiros.
+Xenoglossia|Suposta capacidade de falar língua que a pessoa não aprendeu.
+Xenólito|Fragmento de rocha incorporado a outra rocha durante sua formação.
+Xerofilia|Adaptação ou preferência por ambientes secos.
+Xerófito|Planta adaptada à escassez de água.
+Xeromorfismo|Conjunto de características estruturais que ajudam organismos a resistir à seca.
+Xilologia|Estudo da madeira.
+Zetética|Método de investigação que privilegia a dúvida e a pesquisa contínua.
+Zigurate|Templo mesopotâmico em forma de torre escalonada.
+Zimologia|Estudo da fermentação.
+Zoonímia|Conjunto ou estudo dos nomes de animais.
+Zootomia|Estudo da anatomia dos animais.
+`;
+const EXTRAS = {"acrimonia": ["a-cri-MÔ-nia", "Origem latina", "Latim acrimonia, de acer, agudo", "Respondeu com evidente acrimônia."], "almocreve": ["al-mo-CRE-ve", "Termos históricos", "Árabe al-mukari, arrieiro", "O almocreve seguia com as mulas."], "alvissaras": ["al-VÍS-sa-ras", "Vocabulário raro", "Árabe al-bishara, boa-nova", "Pediu alvíssaras pelo achado."], "anacoreta": ["a-na-co-RE-ta", "Termos históricos", "Grego anachoretés, o que se retira", "Vivia como um anacoreta na serra."], "apotegma": ["a-po-TEG-ma", "Termos literários", "Grego apóphthegma, sentença", "O ensaio termina com um apotegma."], "cizania": ["ci-ZÂ-nia", "Vocabulário raro", "Grego zizánion, joio", "O boato semeou cizânia."], "exordio": ["e-XÓR-dio", "Termos literários", "Latim exordium, começo", "O exórdio prendeu a atenção."], "filaucia": ["fi-LÁU-cia", "Vocabulário raro", "Grego philautía, amor de si", "Falava com insuportável filáucia."], "hendiadis": ["hen-DÍ-a-dis", "Termos literários", "Grego hèn dià dyoîn, um por meio de dois", "“Beber em taças e ouro” é uma hendíadis."], "misoneismo": ["mi-so-ne-ÍS-mo", "Origem grega", "Grego miseîn, odiar, e néos, novo", "Seu misoneísmo barrava qualquer reforma."], "nefelibata": ["ne-fe-li-BA-ta", "Origem grega", "Grego nephéle, nuvem, e bátes, o que anda", "Chamavam o poeta de nefelibata."], "palimpsesto": ["pa-limp-SES-to", "Termos históricos", "Grego palímpsestos, raspado de novo", "Sob o salmo, o palimpsesto escondia um tratado."], "peroracao": ["pe-ro-ra-ÇÃO", "Termos literários", "Latim peroratio", "Encerrou com uma peroração inflamada."], "sinecura": ["si-ne-CU-ra", "Origem latina", "Latim sine cura, sem cuidado", "Arranjou uma sinecura no governo."]};
+// Observações de uso ("termo raro", "em uso antigo") denunciariam a alternativa verdadeira.
+const clean = d => d.replace(/; (termo [^;]*|granjear)(?=\.$)/i, '').replace(/,? (em uso (antigo|histórico|popular antigo|regional)|uso historicamente marcado)(?=\.$)/i, '').replace(/; uso historicamente marcado(?=\.$)/i, '');
+const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const WORDS = RAW.trim().split('\n').map(line => {
+  const [word, def] = line.split('|'), id = slug(word);
+  const [pron = '', category = '', etym = '', example = ''] = EXTRAS[id] || [];
+  return { id, word, def: clean(def), pron, category, etym, example, fake: '', difficulty: 2, active: true };
+});
+const api = { WORDS, slug };
+if (typeof module !== 'undefined') module.exports = api; else root.EPWords = api;
+})(this);
+
+</script>
+<script>
+/* Regras oficiais. Este arquivo roda no servidor (Cloud Functions), nos testes e na demonstração.
+   O armazenamento é injetado: store.tx(async t => { t.get(path), t.set(path, obj), t.delete(path) }).
+   Em toda transação, TODAS as leituras vêm antes das escritas (exigência do Firestore). */
+(function (root) {
+const W = typeof module !== 'undefined' ? require('./words.js') : root.EPWords;
+
+const LIMITS = { rounds: [3, 20, 10], answerTime: [30, 180, 60], voteTime: [20, 180, 45], maxPlayers: [2, 20, 10] };
+const REVEAL_MS = 30000, ONLINE_MS = 45000, GRACE_MS = 1500, MAX_TEXT = 200;
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+class GameError extends Error { constructor(m) { super(m); this.name = 'GameError'; } }
+const fail = m => { throw new GameError(m); };
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// Todas as alternativas recebem o mesmo formato, para o estilo não denunciar a verdadeira.
+const tidy = s => { const t = s.replace(/\s+/g, ' ').trim().replace(/[.!;,\s]+$/, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+
+function createGame({ store, now = Date.now, random = Math.random, loadExtraWords = async () => [] }) {
+  const roomPath = c => `rooms/${c}`, secretPath = c => `rooms/${c}/secret/state`,
+        minePath = (c, u) => `rooms/${c}/mine/${u}`, presPath = (c, u) => `rooms/${c}/presence/${u}`;
+  const pick = n => Math.floor(random() * n);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = pick(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  const cleanCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || fail('Informe o código da sala.');
+  function cleanProfile(d) {
+    const nick = String(d.nick || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (nick.length < 2) fail('Escolha um apelido com pelo menos 2 letras.');
+    return { nick, avatar: String(d.avatar || '🦉').slice(0, 8) };
+  }
+  const setting = (d, k) => { const [min, max, def] = LIMITS[k]; const v = Math.round(Number(d[k])); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def; };
+  const newPlayer = (p, ctx, order, ready) => ({ ...p, ready, order, score: 0, gain: 0, done: false, left: false, account: !!ctx.account });
+
+  async function room(t, code) { return (await t.get(roomPath(code))) || fail('Sala não encontrada.'); }
+  const member = (r, uid) => (r.players[uid] && !r.players[uid].left) ? r.players[uid] : fail('Você não está nesta sala.');
+  const hostOnly = (r, uid) => { if (r.hostUid !== uid) fail('Só o anfitrião pode fazer isso.'); };
+
+  async function online(t, code, uids) {
+    const out = [];
+    for (const u of uids) { const p = await t.get(presPath(code, u)); if (!p || now() - p.at < ONLINE_MS) out.push(u); }
+    return out;
+  }
+
+  function chooseWord(all, used, recent) {
+    let pool = all.filter(w => !used.includes(w.id) && !recent.includes(w.id));
+    if (!pool.length) pool = all.filter(w => !used.includes(w.id));
+    if (!pool.length) pool = all;
+    const weighted = pool.flatMap(w => Array(w.difficulty).fill(w)); // palavras difíceis saem mais
+    return weighted[pick(weighted.length)];
+  }
+  // Sem definição falsa própria, o jogo empresta o significado de outra palavra do mesmo tipo.
+  const shape = d => /^(que|relativo|de |da |do )/i.test(d) ? 'adj' : /^\S+(ar|er|ir)(-se)?\b/i.test(d) ? 'verbo' : 'nome';
+  const terms = d => new Set(norm(d).split(' ').filter(x => x.length > 3));
+  function borrowFake(all, w) {
+    const mine = terms(w.def), id = norm(w.word).slice(0, 4);
+    const different = o => {
+      if (o.id === w.id || norm(o.word).slice(0, 4) === id || /^(forma variante|variante|relativo a)/i.test(o.def) || norm(o.def).includes(id)) return false;
+      const other = [...terms(o.def)];
+      return other.filter(x => mine.has(x)).length / Math.max(1, Math.min(mine.size, other.length)) < 0.3; // evita sinônimos
+    };
+    let pool = all.filter(o => different(o) && shape(o.def) === shape(w.def));
+    if (!pool.length) pool = all.filter(different);
+    return pool.length ? pool[pick(pool.length)].def : 'Antigo instrumento usado para medir distâncias';
+  }
+  async function allWords() {
+    const map = new Map(W.WORDS.map(w => [w.id, w]));
+    for (const w of await loadExtraWords()) map.set(w.id, w);
+    return [...map.values()].filter(w => w.active !== false);
+  }
+
+  // Devolve a função de escrita: quem chama faz todas as leituras antes de executá-la.
+  async function prepareRound(t, r, s, words) {
+    const recent = (await t.get('meta/recent'))?.ids || [];
+    return () => {
+      const w = chooseWord(words, s.used, recent);
+      s.used.push(w.id);
+      s.word = { ...w, fake: w.fake || borrowFake(words, w) }; s.answers = {}; s.votes = {}; s.owners = {};
+      s.participants = Object.keys(r.players).filter(u => !r.players[u].left);
+      r.round += 1; r.status = 'writing';
+      r.deadline = now() + r.settings.answerTime * 1000;
+      r.word = { word: w.word, pron: w.pron || '', category: w.category || '', difficulty: w.difficulty || 2 };
+      r.options = []; r.reveal = null;
+      for (const p of Object.values(r.players)) { p.done = false; p.gain = 0; }
+      t.set('meta/recent', { ids: [...recent, w.id].slice(-200) });
+    };
+  }
+
+  function openVoting(r, s) {
+    const truth = tidy(s.word.def);
+    const byText = new Map();
+    for (const [uid, text] of Object.entries(s.answers)) {
+      const k = norm(text);
+      if (k === norm(truth)) continue;            // igual à verdadeira: não vira alternativa
+      if (!byText.has(k)) byText.set(k, { text: tidy(text), authors: [], type: 'player' });
+      byText.get(k).authors.push(uid);            // respostas iguais viram uma só
+    }
+    const list = [...byText.values(), { text: truth, authors: [], type: 'true' }];
+    if (s.participants.length <= 3 || list.length < 2) list.push({ text: tidy(s.word.fake), authors: [], type: 'system' });
+    shuffle(list).forEach((o, i) => { o.id = 'o' + (i + 1); });
+    s.owners = Object.fromEntries(list.map(o => [o.id, { type: o.type, authors: o.authors }]));
+    r.options = list.map(({ id, text }) => ({ id, text }));
+    r.status = 'voting';
+    r.deadline = now() + r.settings.voteTime * 1000;
+    for (const p of Object.values(r.players)) p.done = false;
+  }
+  function writeMineOptions(t, code, r, s) {
+    for (const uid of s.participants) {
+      const own = Object.keys(s.owners).find(id => s.owners[id].authors.includes(uid)) || null;
+      t.set(minePath(code, uid), { round: r.round, answer: s.answers[uid] || null, optionId: own, vote: null });
+    }
+  }
+
+  function closeRound(r, s) {
+    const gains = Object.fromEntries(s.participants.map(u => [u, 0]));
+    const received = { ...gains };
+    const correct = [];
+    const options = r.options.map(o => {
+      const { type, authors } = s.owners[o.id];
+      const voters = Object.keys(s.votes).filter(u => s.votes[u] === o.id);
+      if (type === 'true') for (const u of voters) { gains[u] += 2; correct.push(u); }
+      for (const a of authors) { const n = voters.filter(v => v !== a).length; gains[a] += n; received[a] += n; }
+      return { ...o, type, authors, voters };
+    });
+    for (const u of s.participants) {
+      const p = r.players[u]; if (!p) continue;
+      p.gain = gains[u]; p.score += gains[u]; p.done = false;
+      const st = s.stats[u] || (s.stats[u] = { rounds: 0, correct: 0, votes: 0 });
+      st.rounds += 1; st.votes += received[u]; if (correct.includes(u)) st.correct += 1;
+    }
+    r.status = 'reveal';
+    r.deadline = now() + REVEAL_MS;
+    r.reveal = { options, correct, etym: s.word.etym || '', example: s.word.example || '', answered: Object.keys(s.answers) };
+  }
+
+  async function prepareFinish(t, code, r, s) {
+    const uids = Object.keys(r.players);
+    const top = Math.max(...uids.map(u => r.players[u].score));
+    const users = {};
+    for (const u of uids) if (r.players[u].account && s.stats[u]) users[u] = (await t.get(`users/${u}`)) || {};
+    return () => {
+      r.status = 'finished'; r.deadline = 0;
+      r.winners = uids.filter(u => r.players[u].score === top && top > 0);
+      for (const [u, old] of Object.entries(users)) {
+        const p = r.players[u], st = s.stats[u], won = r.winners.includes(u);
+        const n = k => (old[k] || 0);
+        const streak = won ? n('streak') + 1 : 0;
+        t.set(`users/${u}`, {
+          nick: p.nick, avatar: p.avatar, games: n('games') + 1, wins: n('wins') + (won ? 1 : 0),
+          points: n('points') + p.score, correct: n('correct') + st.correct, votes: n('votes') + st.votes,
+          rounds: n('rounds') + st.rounds, streak, bestStreak: Math.max(n('bestStreak'), streak),
+          bestMatchVotes: Math.max(n('bestMatchVotes'), st.votes)
+        });
+        t.set(`users/${u}/history/${code}-${s.startedAt}`, { at: now(), score: p.score, won, players: uids.length, correct: st.correct, votes: st.votes });
+      }
+    };
+  }
+
+  const A = {};
+
+  A.ping = async () => ({});
+
+  A.createRoom = async (uid, d, ctx) => {
+    const profile = cleanProfile(d);
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const code = Array.from({ length: 6 }, () => ALPHABET[pick(ALPHABET.length)]).join('');
+      const made = await store.tx(async t => {
+        if (await t.get(roomPath(code))) return false;
+        t.set(roomPath(code), {
+          code, visibility: d.visibility === 'public' ? 'public' : 'private',
+          settings: Object.fromEntries(Object.keys(LIMITS).map(k => [k, setting(d, k)])),
+          status: 'lobby', hostUid: uid, hostNick: profile.nick, memberIds: [uid], banned: [],
+          players: { [uid]: newPlayer(profile, ctx, 0, true) },
+          round: 0, deadline: 0, word: null, options: [], reveal: null, winners: [], createdAt: now()
+        });
+        t.set(secretPath(code), { used: [], participants: [], answers: {}, votes: {}, owners: {}, stats: {}, word: null, startedAt: 0 });
+        t.set(presPath(code, uid), { at: now() });
+        return true;
+      });
+      if (made) return { code };
+    }
+    fail('Não foi possível criar a sala. Tente de novo.');
+  };
+
+  A.joinRoom = async (uid, d, ctx) => {
+    const code = cleanCode(d.code), profile = cleanProfile(d);
+    return store.tx(async t => {
+      const r = await room(t, code);
+      if (r.players[uid] && !r.players[uid].left) { t.set(presPath(code, uid), { at: now() }); return { code }; }
+      if (r.banned.includes(uid)) fail('O anfitrião removeu você desta sala.');
+      const back = r.players[uid];
+      if (back) { back.left = false; }
+      else {
+        if (r.status !== 'lobby') fail('Essa partida já começou.');
+        if (Object.keys(r.players).length >= r.settings.maxPlayers) fail('A sala está cheia.');
+        if (Object.values(r.players).some(p => norm(p.nick) === norm(profile.nick))) fail('Já existe alguém com esse apelido na sala.');
+        r.players[uid] = newPlayer(profile, ctx, Object.keys(r.players).length, false);
+        r.memberIds.push(uid);
+      }
+      t.set(roomPath(code), r);
+      t.set(presPath(code, uid), { at: now() });
+      return { code };
+    });
+  };
+
+  A.setReady = async (uid, d) => {
+    const code = cleanCode(d.code);
+    return store.tx(async t => {
+      const r = await room(t, code); member(r, uid);
+      if (r.status !== 'lobby') fail('A partida já começou.');
+      r.players[uid].ready = !!d.ready; t.set(roomPath(code), r); return {};
+    });
+  };
+
+  function removeFromLobby(r, uid) { delete r.players[uid]; r.memberIds = r.memberIds.filter(u => u !== uid); }
+
+  A.kick = async (uid, d) => {
+    const code = cleanCode(d.code);
+    return store.tx(async t => {
+      const r = await room(t, code); hostOnly(r, uid);
+      if (r.status !== 'lobby') fail('Só é possível remover jogadores antes do início.');
+      if (d.target === uid || !r.players[d.target]) fail('Jogador inválido.');
+      removeFromLobby(r, d.target); r.banned.push(d.target); t.set(roomPath(code), r); return {};
+    });
+  };
+
+  A.leave = async (uid, d) => {
+    const code = cleanCode(d.code);
+    return store.tx(async t => {
+      const r = await room(t, code); member(r, uid);
+      if (r.status === 'lobby') removeFromLobby(r, uid); else r.players[uid].left = true;
+      const rest = Object.keys(r.players).filter(u => !r.players[u].left).sort((a, b) => r.players[a].order - r.players[b].order);
+      if (!rest.length) { t.delete(roomPath(code)); t.delete(secretPath(code)); return {}; }
+      if (r.hostUid === uid) { r.hostUid = rest[0]; r.hostNick = r.players[rest[0]].nick; r.players[rest[0]].ready = true; }
+      t.set(roomPath(code), r); return {};
+    });
+  };
+
+  A.startGame = async (uid, d) => {
+    const code = cleanCode(d.code), words = await allWords();
+    return store.tx(async t => {
+      const r = await room(t, code); hostOnly(r, uid);
+      if (r.status !== 'lobby') fail('A partida já começou.');
+      const list = Object.values(r.players);
+      if (list.length < 2) fail('São necessários pelo menos 2 jogadores.');
+      if (list.some(p => !p.ready)) fail('Ainda há jogadores que não estão prontos.');
+      const s = await t.get(secretPath(code));
+      s.stats = {}; s.startedAt = now();
+      const begin = await prepareRound(t, r, s, words);
+      begin(); t.set(roomPath(code), r); t.set(secretPath(code), s); return {};
+    });
+  };
+
+  A.submitAnswer = async (uid, d) => {
+    const code = cleanCode(d.code);
+    const text = String(d.text || '').replace(/\s+/g, ' ').trim();
+    if (text.length < 3) fail('Escreva uma definição um pouco maior.');
+    if (text.length > MAX_TEXT) fail(`Use no máximo ${MAX_TEXT} caracteres.`);
+    return store.tx(async t => {
+      const r = await room(t, code); member(r, uid);
+      const s = await t.get(secretPath(code));
+      if (r.status !== 'writing' || now() > r.deadline + GRACE_MS) fail('O tempo para responder acabou.');
+      if (!s.participants.includes(uid)) fail('Você entra na próxima partida.');
+      if (s.answers[uid] !== undefined) fail('Sua definição já foi enviada.');
+      const pending = s.participants.filter(u => u !== uid && s.answers[u] === undefined && r.players[u] && !r.players[u].left);
+      const waiting = await online(t, code, pending);
+      s.answers[uid] = text; r.players[uid].done = true;
+      if (!waiting.length) { openVoting(r, s); writeMineOptions(t, code, r, s); }
+      else t.set(minePath(code, uid), { round: r.round, answer: text, optionId: null, vote: null });
+      t.set(roomPath(code), r); t.set(secretPath(code), s); return {};
+    });
+  };
+
+  A.submitVote = async (uid, d) => {
+    const code = cleanCode(d.code);
+    return store.tx(async t => {
+      const r = await room(t, code); member(r, uid);
+      const s = await t.get(secretPath(code));
+      if (r.status !== 'voting' || now() > r.deadline + GRACE_MS) fail('A votação já encerrou.');
+      if (!s.participants.includes(uid)) fail('Você não participa desta rodada.');
+      if (s.votes[uid] !== undefined) fail('Você já votou.');
+      const o = s.owners[d.option]; if (!o) fail('Alternativa inválida.');
+      if (o.authors.includes(uid)) fail('Você não pode votar na própria definição.');
+      const pending = s.participants.filter(u => u !== uid && s.votes[u] === undefined && r.players[u] && !r.players[u].left);
+      const waiting = await online(t, code, pending);
+      const mine = await t.get(minePath(code, uid));
+      s.votes[uid] = d.option; r.players[uid].done = true;
+      t.set(minePath(code, uid), { ...mine, vote: d.option });
+      if (!waiting.length) closeRound(r, s);
+      t.set(roomPath(code), r); t.set(secretPath(code), s); return {};
+    });
+  };
+
+  // Qualquer jogador pode pedir o avanço; o servidor só aceita se o prazo acabou (ou se for o anfitrião na revelação).
+  A.advance = async (uid, d) => {
+    const code = cleanCode(d.code), words = await allWords();
+    return store.tx(async t => {
+      const r = await room(t, code); member(r, uid);
+      if (d.round !== r.round || d.status !== r.status) return {};   // outro aparelho já avançou
+      const expired = now() >= r.deadline + GRACE_MS;
+      const s = await t.get(secretPath(code));
+      if (r.status === 'writing' && expired) { openVoting(r, s); writeMineOptions(t, code, r, s); }
+      else if (r.status === 'voting' && expired) closeRound(r, s);
+      else if (r.status === 'reveal' && (expired || r.hostUid === uid)) {
+        const active = Object.values(r.players).filter(p => !p.left).length;
+        const next = (r.round >= r.settings.rounds || active < 2) ? await prepareFinish(t, code, r, s) : await prepareRound(t, r, s, words);
+        next();
+      } else return {};
+      t.set(roomPath(code), r); t.set(secretPath(code), s); return {};
+    });
+  };
+
+  A.rematch = async (uid, d) => {
+    const code = cleanCode(d.code);
+    return store.tx(async t => {
+      const r = await room(t, code); hostOnly(r, uid);
+      if (r.status !== 'finished') fail('A partida ainda não terminou.');
+      for (const [u, p] of Object.entries(r.players)) {
+        if (p.left) removeFromLobby(r, u); else Object.assign(p, { score: 0, gain: 0, done: false, ready: u === r.hostUid });
+      }
+      Object.assign(r, { status: 'lobby', round: 0, word: null, options: [], reveal: null, winners: [], createdAt: now() });
+      t.set(roomPath(code), r); return {};
+    });
+  };
+
+  return async function call(uid, action, data = {}, ctx = {}) {
+    if (!uid) fail('Sessão inválida. Recarregue a página.');
+    if (!Object.prototype.hasOwnProperty.call(A, action)) fail('Ação desconhecida.');
+    const result = await A[action](uid, data || {}, ctx);
+    return { ...result, now: now() };
+  };
+}
+
+const api = { createGame, GameError, LIMITS, MAX_TEXT };
+if (typeof module !== 'undefined') module.exports = api; else root.EPCore = api;
+})(this);
+
+</script>
+<script>
+/* Versão gratuita (plano Spark, sem Cloud Functions): as regras rodam no aparelho de cada jogador,
+   em transações do Firestore. Atenção: não protege contra quem sabe mexer no código. */
+window.EPBackend = {
+  demo: false,
+  beatMs: 25000,
+  async init() {
+    const base = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-';
+    const [app, auth, fs] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(base + m + '.js')));
+    const fbApp = app.initializeApp(window.EP_CONFIG);
+    const au = auth.getAuth(fbApp), db = fs.getFirestore(fbApp);
+    await au.authStateReady();
+    if (!au.currentUser) await auth.signInAnonymously(au);
+    const ref = p => fs.doc(db, p);
+    const plain = d => (d && d.at && d.at.toMillis) ? { ...d, at: d.at.toMillis() } : d;
+
+    // Acerta o relógio pelo servidor, para o cronômetro ser igual em todos os celulares.
+    let offset = 0;
+    try {
+      const clock = ref(`clock/${au.currentUser.uid}`), sent = Date.now();
+      await fs.setDoc(clock, { at: fs.serverTimestamp() });
+      offset = (await fs.getDocFromServer(clock)).data().at.toMillis() - (sent + Date.now()) / 2;
+    } catch {}
+    const now = () => Date.now() + offset;
+
+    const store = { tx: fn => fs.runTransaction(db, t => fn({
+      get: async p => { const s = await t.get(ref(p)); return s.exists() ? plain(s.data()) : null; },
+      set: (p, v) => { t.set(ref(p), v); },
+      delete: p => { t.delete(ref(p)); }
+    })) };
+    const game = EPCore.createGame({ store, now });
+
+    this.uid = () => au.currentUser.uid;
+    this.account = () => !au.currentUser.isAnonymous;
+    this.now = now;
+    this.call = async (action, data = {}) => {
+      try { return await game(au.currentUser.uid, action, data, { account: !au.currentUser.isAnonymous }); }
+      catch (e) {
+        if (e.name === 'GameError') throw e;
+        console.error(e);
+        throw new Error(e.code === 'resource-exhausted' ? 'O limite gratuito de hoje acabou. Tente amanhã.' : 'Sem conexão com o banco. Tente de novo.');
+      }
+    };
+    const watchDoc = (p, cb) => fs.onSnapshot(ref(p), s => cb(s.exists() ? s.data() : null), () => cb(null));
+    this.watchRoom = (c, cb) => watchDoc(`rooms/${c}`, cb);
+    this.watchMine = (c, cb) => watchDoc(`rooms/${c}/mine/${this.uid()}`, cb);
+    this.watchPresence = (c, cb) => fs.onSnapshot(fs.collection(db, `rooms/${c}/presence`),
+      s => cb(Object.fromEntries(s.docs.map(d => [d.id, plain(d.data({ serverTimestamps: 'estimate' })).at]))), () => {});
+    this.heartbeat = c => fs.setDoc(ref(`rooms/${c}/presence/${this.uid()}`), { at: fs.serverTimestamp() }).catch(() => {});
+    this.watchPublic = cb => fs.onSnapshot(fs.query(fs.collection(db, 'rooms'), fs.where('visibility', '==', 'public'), fs.where('status', '==', 'lobby'), fs.limit(20)),
+      s => cb(s.docs.map(d => d.data()).filter(r => now() - r.createdAt < 2 * 3600e3)), () => cb([]));
+    this.ranking = async field => (await fs.getDocs(fs.query(fs.collection(db, 'users'), fs.orderBy(field, 'desc'), fs.limit(20)))).docs.map(d => d.data());
+    this.profile = async () => ({
+      stats: (await fs.getDoc(ref(`users/${this.uid()}`))).data() || null,
+      history: (await fs.getDocs(fs.query(fs.collection(db, `users/${this.uid()}/history`), fs.orderBy('at', 'desc'), fs.limit(15)))).docs.map(d => d.data())
+    });
+    this.signIn = async () => {
+      const provider = new auth.GoogleAuthProvider();
+      try { await auth.linkWithPopup(au.currentUser, provider); }
+      catch (e) {
+        if (e.code !== 'auth/credential-already-in-use') throw new Error('Não foi possível entrar com o Google.');
+        await auth.signInWithCredential(au, auth.GoogleAuthProvider.credentialFromError(e));
+      }
+    };
+    this.signOut = async () => { await auth.signOut(au); await auth.signInAnonymously(au); };
+  }
+};
+
+</script>
+<script>
+/* Telas do jogo. Nenhuma regra é decidida aqui: o aparelho só mostra o estado e envia jogadas. */
+(async function () {
+const B = window.EPBackend, $app = document.getElementById('app'), $toast = document.getElementById('toast');
+const AVATARS = ['🦉', '🦊', '🐙', '🐝', '🦜', '🐢', '🐺', '🦩', '🐸', '🦁'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const load = (k, d) => { try { const v = localStorage.getItem('ep.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem('ep.' + k, JSON.stringify(v)); } catch {} };
+const prefs = { nick: load('nick', ''), avatar: load('avatar', AVATARS[0]), sound: load('sound', true), theme: load('theme', 'auto') };
+
+const S = { screen: 'home', code: null, room: null, mine: null, presence: {}, subs: [], key: '', draft: '', choice: null, busy: false, publicRooms: [], rank: 'points', lastAdvance: 0, lastTick: null };
+
+/* ---------- som e aparência ---------- */
+let ac;
+function beep(...notes) {
+  if (!prefs.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    notes.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .11;
+      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .2);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .22);
+    });
+  } catch {}
+}
+let forced = false; // no modo automático, não mexe no tema que a página já tinha
+function theme() {
+  if (prefs.theme !== 'auto') { document.documentElement.dataset.theme = prefs.theme; forced = true; }
+  else if (forced) { delete document.documentElement.dataset.theme; forced = false; }
+}
+let toastTimer;
+function toast(m) { $toast.textContent = m; $toast.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $toast.hidden = true, 3500); }
+
+async function act(action, data) {
+  if (S.busy) return null;
+  S.busy = true;
+  try { return await B.call(action, data); }
+  catch (e) { toast(e.message); return null; }
+  finally { S.busy = false; }
+}
+
+/* ---------- sala ---------- */
+function enter(code) {
+  leaveWatch();
+  S.code = code; S.screen = 'room'; save('room', code);
+  S.subs = [
+    B.watchRoom(code, r => {
+      if (!r || !r.players[B.uid()] || r.players[B.uid()].left) { if (S.room) toast('Você saiu desta sala.'); return go('home', true); }
+      const prev = S.room; S.room = r;
+      if (prev && (prev.status !== r.status || prev.round !== r.round)) {
+        S.choice = null; if (r.status === 'writing') S.draft = '';
+        if (r.status === 'writing') beep(523, 659, 784);
+        if (r.status === 'voting') beep(440, 554);
+        if (r.status === 'reveal') r.reveal.correct.includes(B.uid()) ? beep(523, 659, 784, 1047) : beep(330, 262);
+        if (r.status === 'finished') beep(523, 523, 523, 784, 1047);
+        window.scrollTo(0, 0);
+      }
+      render();
+    }),
+    B.watchMine(code, m => { S.mine = m; render(); }),
+    B.watchPresence(code, p => { S.presence = p; render(); })
+  ];
+  B.heartbeat(code);
+  const hb = setInterval(() => B.heartbeat(code), B.beatMs || 15000);
+  S.subs.push(() => clearInterval(hb));
+  render();
+}
+function leaveWatch() { S.subs.forEach(u => u()); S.subs = []; S.room = S.mine = null; S.presence = {}; S.code = null; }
+function go(screen, forget) {
+  if (S.code || forget) { leaveWatch(); if (forget) save('room', null); }
+  S.subs.forEach(u => u()); S.subs = [];
+  S.screen = screen; S.key = '';
+  if (screen === 'public') S.subs = [B.watchPublic(list => { S.publicRooms = list; render(); })];
+  window.scrollTo(0, 0); render();
+}
+const isOnline = u => !S.presence[u] || B.now() - S.presence[u] < 45000;
+const sorted = () => Object.entries(S.room.players).sort((a, b) => b[1].score - a[1].score || a[1].order - b[1].order);
+
+/* ---------- pedaços de tela ---------- */
+const back = () => `<div><button class="ghost small" data-go="home">← Início</button></div>`;
+const demoNote = () => B.demo ? `<p class="banner">Demonstração: os outros jogadores são robôs e nada sai deste aparelho.</p>` : '';
+const profileFields = () => `
+  <label>Seu apelido<input id="nick" maxlength="16" autocomplete="nickname" value="${esc(prefs.nick)}" placeholder="Como vão te chamar"></label>
+  <div class="avatars" role="group" aria-label="Avatar">${AVATARS.map(a => `<button type="button" data-avatar="${a}" aria-pressed="${a === prefs.avatar}">${a}</button>`).join('')}</div>`;
+const select = (id, label, values, def, suffix = '') => `<label class="grow">${label}<select id="${id}">${values.map(v => `<option value="${v}" ${v === def ? 'selected' : ''}>${v}${suffix}</option>`).join('')}</select></label>`;
+const wordHead = r => `<div class="entry"><p class="soft">Rodada ${r.round} de ${r.settings.rounds} ${r.word.category ? ' · ' + esc(r.word.category) : ''}</p><h1 class="headword">${esc(r.word.word)}</h1>${r.word.pron ? `<p class="pron">${esc(r.word.pron)}</p>` : ''}</div>`;
+const timer = () => `<div class="timer" id="timer"><span id="secs">–</span><div class="bar"><i id="fill"></i></div></div>`;
+const who = () => `<div class="row">${Object.entries(S.room.players).filter(([, p]) => !p.left).map(([u, p]) => `<span class="${p.done ? 'ok' : 'no'}">${esc(p.avatar)} ${esc(p.nick)} ${p.done ? '✓' : isOnline(u) ? '…' : '(sem conexão)'}</span>`).join('')}</div>`;
+const scoreboard = gain => {
+  const list = sorted();
+  return `<ol class="list">${list.map(([u, p]) => `<li><span class="pts">${list.findIndex(x => x[1].score === p.score) + 1}º</span><span class="av">${esc(p.avatar)}</span><span class="grow">${esc(p.nick)}${u === B.uid() ? ' (você)' : ''}${p.left ? ' · saiu' : ''}</span>${gain ? `<span class="gain">+${p.gain}</span>` : ''}<span class="pts">${p.score} pts</span></li>`).join('')}</ol>`;
+};
+const names = uids => uids.map(u => esc(S.room.players[u]?.nick || 'alguém')).join(', ');
+
+const BADGES = [
+  ['Mestre do Blefe', 'Receba 50 votos nas suas definições', s => s.votes >= 50],
+  ['Dicionário Humano', 'Acerte 50 palavras', s => s.correct >= 50],
+  ['Rei da Enganação', 'Receba 10 votos em uma só partida', s => s.bestMatchVotes >= 10],
+  ['Especialista em Palavras Raras', 'Acerte 200 palavras', s => s.correct >= 200],
+  ['Campeão Invicto', 'Vença 5 partidas seguidas', s => s.bestStreak >= 5]
+];
+
+const WORD_FIELDS = [['word', 'Palavra'], ['pron', 'Pronúncia (opcional)'], ['category', 'Categoria (opcional)'], ['difficulty', 'Dificuldade (1 a 3)'], ['def', 'Significado verdadeiro'], ['fake', 'Definição falsa do jogo (opcional)'], ['etym', 'Origem (opcional)'], ['example', 'Exemplo (opcional)']];
+
+const SCREENS = {
+  admin: () => `${back()}<h2>Painel administrativo</h2><div class="card" id="adstats">Carregando…</div>
+    <div class="card stack"><h3>Adicionar ou corrigir palavra</h3>${WORD_FIELDS.map(([k, t]) => `<label>${t}<input id="w-${k}" maxlength="200"></label>`).join('')}
+    <label>Situação<select id="w-active"><option value="1">Em uso</option><option value="0">Desativada</option></select></label><button data-do="saveword">Salvar palavra</button></div>
+    <label>Buscar no banco<input id="search"></label><ul class="list card" id="words"></ul>`,
+
+  home: () => `${demoNote()}
+    <div class="stack" style="padding-block:24px 8px"><h1 class="logo">Entre<br><span>Palavras</span></h1><p class="soft">Descubra o significado verdadeiro. Ou convença todo mundo do falso.</p></div>
+    <div class="stack"><button data-go="create">Criar partida</button><button data-go="join">Entrar em uma partida</button>
+    <button class="ghost" data-go="public">Partidas públicas</button><button class="ghost" data-go="ranking">Ranking geral</button><button class="ghost" data-go="howto">Como jogar</button></div>
+    <div class="row"><button class="ghost small grow" data-go="profile">Meu perfil</button><button class="ghost small grow" data-go="settings">Som e aparência</button></div>`,
+
+  create: () => `${back()}<h2>Criar partida</h2>${profileFields()}
+    <label>Quem pode entrar<select id="visibility"><option value="private">Privada: só com o código</option><option value="public">Pública: aparece na lista</option></select></label>
+    <div class="row">${select('rounds', 'Rodadas', [3, 5, 10, 15, 20], B.demo ? 3 : 10)}${select('answerTime', 'Para escrever', [30, 45, 60, 90, 120], 60, ' s')}</div>
+    <div class="row">${select('voteTime', 'Para votar', [30, 45, 60, 90], 45, ' s')}${select('maxPlayers', 'Máximo de jogadores', [2, 4, 6, 8, 10, 15, 20], 10)}</div>
+    ${B.demo ? select('bots', 'Robôs na sala', [1, 2, 3, 5], 3) : ''}
+    <button data-do="create">Criar sala</button>`,
+
+  join: () => `${back()}<h2>Entrar em uma partida</h2>${profileFields()}
+    <label>Código da sala<input id="code" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(location.hash.slice(1).toUpperCase())}" placeholder="6 letras e números"></label>
+    <button data-do="join">Entrar</button>`,
+
+  public: () => `${back()}<h2>Partidas públicas</h2>${profileFields()}
+    <div class="stack" id="publist"></div>`,
+
+  howto: () => `${back()}<h2>Como jogar</h2><div class="card stack">
+    <p><b>1. A palavra.</b> Todos recebem a mesma palavra difícil.</p><p><b>2. A definição.</b> Escreva o que ela significa. Se não souber, invente algo convincente. Depois de enviar, não dá para mudar.</p>
+    <p><b>3. O voto.</b> As definições aparecem misturadas e sem nome. Vote na verdadeira. Você não pode votar na sua.</p>
+    <p><b>4. Os pontos.</b> Acertou a verdadeira: <b>+2</b>. Cada voto que a sua invenção receber: <b>+1</b>.</p>
+    <p class="soft">Com 2 ou 3 jogadores, o jogo coloca também uma definição falsa própria.</p></div>`,
+
+  settings: () => `${back()}<h2>Som e aparência</h2>
+    <label>Efeitos sonoros<select id="sound"><option value="1" ${prefs.sound ? 'selected' : ''}>Ligados</option><option value="0" ${prefs.sound ? '' : 'selected'}>Desligados</option></select></label>
+    <label>Aparência<select id="theme">${[['auto', 'Igual ao aparelho'], ['light', 'Clara'], ['dark', 'Escura']].map(([v, t]) => `<option value="${v}" ${prefs.theme === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`,
+
+  ranking: () => `${back()}<h2>Ranking geral</h2>
+    <label>Ordenar por<select id="rank">${[['points', 'Pontos'], ['wins', 'Vitórias'], ['correct', 'Acertos'], ['votes', 'Votos recebidos'], ['games', 'Partidas']].map(([v, t]) => `<option value="${v}" ${S.rank === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <div class="card" id="ranklist">Carregando…</div><p class="soft">Entram no ranking os jogadores com conta. ${B.demo ? 'Na demonstração, só aparece o seu resultado desta visita.' : ''}</p>`,
+
+  profile: () => `${back()}<h2>Meu perfil</h2>
+    <div class="card stack">${B.account() ? `<p>Conta ativa. Seu histórico fica salvo.</p>${B.demo ? '' : '<button class="ghost small" data-do="signout">Sair da conta</button>'}` : `<p>Você está como convidado. Crie uma conta antes da partida para entrar no ranking.</p><button data-do="signin">Criar conta com Google</button>`}</div>
+    <div class="stack" id="stats">Carregando…</div>`,
+
+  room: () => {
+    const r = S.room; if (!r) return '<p>Entrando na sala…</p>';
+    const uid = B.uid(), me = r.players[uid], host = r.hostUid === uid;
+    const leave = `<div><button class="ghost small" data-do="leave">Sair da sala</button></div>`;
+    if (r.status === 'lobby') {
+      const list = Object.entries(r.players).sort((a, b) => a[1].order - b[1].order);
+      const can = list.length >= 2 && list.every(([, p]) => p.ready);
+      return `${demoNote()}<div class="card stack"><p class="soft">Código da sala ${r.visibility === 'public' ? '(pública)' : '(privada)'}</p><p class="code">${esc(r.code)}</p>
+        <div class="row"><button class="ghost small" data-do="copy">Copiar código</button>${navigator.share && !B.demo ? '<button class="ghost small" data-do="share">Compartilhar convite</button>' : ''}</div></div>
+        <div class="card"><p class="soft">${list.length} de ${r.settings.maxPlayers} jogadores · ${r.settings.rounds} rodadas</p><ul class="list">${list.map(([u, p]) => `<li><span class="av">${esc(p.avatar)}</span><span class="grow">${esc(p.nick)}${u === r.hostUid ? ' · anfitrião' : ''}<br><span class="soft">${isOnline(u) ? '● conectado' : '○ sem conexão'}</span></span><span class="${p.ready ? 'ok' : 'no'}">${p.ready ? 'Pronto' : 'Aguardando'}</span>${host && u !== uid ? `<button class="ghost small" data-kick="${esc(u)}" aria-label="Remover ${esc(p.nick)}">Remover</button>` : ''}</li>`).join('')}</ul></div>
+        ${host ? `<button data-do="start" ${can ? '' : 'disabled'}>Iniciar partida</button>${can ? '' : '<p class="soft">Precisa de pelo menos 2 jogadores, todos prontos.</p>'}` : `<button data-do="ready">${me.ready ? 'Ainda não estou pronto' : 'Estou pronto'}</button>`}${leave}`;
+    }
+    const mine = S.mine && S.mine.round === r.round ? S.mine : null;
+    if (r.status === 'writing') return `${timer()}${wordHead(r)}
+      ${me.done ? `<div class="card stack"><p class="ok"><b>Definição enviada.</b></p><p class="serif">${esc(mine?.answer)}</p></div>`
+        : `<label>O que essa palavra significa?<textarea id="answer" maxlength="200" placeholder="Escreva a definição verdadeira ou uma bem convincente">${esc(S.draft)}</textarea></label><button data-do="answer">Enviar resposta</button>`}
+      <div id="who">${who()}</div>${leave}`;
+    if (r.status === 'voting') return `${timer()}${wordHead(r)}<h2>Qual é a definição verdadeira?</h2>
+      <div class="stack">${r.options.map((o, i) => { const own = mine?.optionId === o.id, chosen = (mine?.vote || S.choice) === o.id;
+        return `<button class="sense" data-opt="${esc(o.id)}" aria-pressed="${chosen}" ${own || me.done ? 'disabled' : ''}><b>${i + 1}.</b><span>${esc(o.text)}${own ? '<br><span class="soft">A sua definição</span>' : ''}</span></button>`; }).join('')}</div>
+      ${me.done ? '<p class="ok"><b>Voto confirmado.</b></p>' : `<button data-do="vote" ${S.choice ? '' : 'disabled'}>Confirmar voto</button>`}
+      <div id="who">${who()}</div>${leave}`;
+    if (r.status === 'reveal') {
+      const order = { player: 0, system: 1, true: 2 };
+      const opts = [...r.reveal.options].sort((a, b) => order[a.type] - order[b.type]);
+      return `${timer()}${wordHead(r)}
+        <h2>${r.reveal.correct.includes(uid) ? 'Você acertou!' : 'Revelação'}</h2>
+        <div class="stack">${opts.map((o, i) => `<div class="card result ${o.type}" style="animation-delay:${i * .45}s">
+          <span class="tag">${o.type === 'true' ? '✓ Significado verdadeiro' : o.type === 'system' ? 'Falsa, criada pelo jogo' : 'Inventada por ' + names(o.authors)}</span>
+          <p>${esc(o.text)}</p><p class="soft">${o.voters.length ? 'Votaram: ' + names(o.voters) : 'Ninguém votou'}</p></div>`).join('')}</div>
+        ${r.reveal.etym || r.reveal.example ? `<div class="card stack">${r.reveal.etym ? `<p><b>Origem:</b> ${esc(r.reveal.etym)}</p>` : ''}${r.reveal.example ? `<p><b>Exemplo:</b> <i class="serif">${esc(r.reveal.example)}</i></p>` : ''}</div>` : ''}
+        <div class="card"><h3>Placar</h3>${scoreboard(true)}</div>
+        ${host ? `<button data-do="next">${r.round >= r.settings.rounds ? 'Ver o pódio' : 'Próxima palavra'}</button>` : '<p class="soft">A próxima rodada começa em instantes.</p>'}${leave}`;
+    }
+    const top = sorted().slice(0, 3);
+    const place = i => { const x = top[i]; if (!x) return '<span></span>'; const pos = sorted().findIndex(y => y[1].score === x[1].score) + 1;
+      return `<div class="p${i + 1}"><p class="av" style="margin:auto">${esc(x[1].avatar)}</p><p><b>${pos}º</b> ${esc(x[1].nick)}</p><p class="pts">${x[1].score} ${x[1].score === 1 ? 'ponto' : 'pontos'}</p></div>`; };
+    return `<h2>${r.winners.length > 1 ? 'Empate na liderança!' : r.winners.length ? esc(r.players[r.winners[0]].nick) + ' venceu!' : 'Ninguém pontuou'}</h2>
+      <div class="podium">${place(1)}${place(0)}${place(2)}</div><div class="card">${scoreboard(false)}</div>
+      ${host ? '<button data-do="rematch">Jogar de novo</button>' : ''}<button class="ghost" data-do="leave">Voltar ao início</button>`;
+  }
+};
+
+/* Só reconstrói a tela quando a fase muda; o resto é atualizado no lugar, para não apagar o que se digita. */
+function render() {
+  const r = S.room;
+  const key = S.screen !== 'room' ? S.screen : !r ? 'wait' : [r.status, r.round, r.hostUid,
+    r.status === 'lobby' ? JSON.stringify(r.players) + Object.keys(S.presence).map(isOnline) : r.players[B.uid()].done + (S.mine?.round || '') + String(S.mine?.optionId)].join('|');
+  if (key !== S.key) { S.key = key; $app.innerHTML = SCREENS[S.screen](); fill(); }
+  else if (r && document.getElementById('who')) document.getElementById('who').innerHTML = who();
+  if (S.screen === 'public') drawPublic();
+  tick();
+}
+function drawPublic() {
+  const el = document.getElementById('publist'); if (!el) return;
+  el.innerHTML = S.publicRooms.length ? S.publicRooms.map(r => `<div class="card row between"><span class="grow">Sala de ${esc(r.hostNick)}<br><span class="soft">${Object.keys(r.players).length}/${r.settings.maxPlayers} jogadores · ${r.settings.rounds} rodadas</span></span><button class="small" data-joincode="${esc(r.code)}">Entrar</button></div>`).join('')
+    : `<p class="soft">Nenhuma sala pública aberta agora. ${B.demo ? 'Na demonstração não há outras pessoas.' : 'Crie uma e espere os outros chegarem.'}</p>`;
+}
+async function fill() {
+  const screen = S.screen;
+  try {
+    if (screen === 'admin') {
+      const res = await B.call('adminOverview'); if (!document.getElementById('adstats')) return;
+      S.words = res.words;
+      document.getElementById('adstats').textContent = `${res.words.length} palavras · ${res.users} contas · ${res.rooms} salas abertas`;
+      drawWords();
+    }
+    if (screen === 'ranking') {
+      const list = await B.ranking(S.rank), el = document.getElementById('ranklist');
+      if (el) el.innerHTML = list.length ? `<ol class="list">${list.map((u, i) => `<li><span class="pts">${i + 1}º</span><span class="av">${esc(u.avatar)}</span><span class="grow">${esc(u.nick)}</span><span class="pts">${u[S.rank]}</span></li>`).join('')}</ol>` : 'Ainda não há partidas registradas.';
+    }
+    if (screen === 'profile') {
+      const { stats: s, history } = await B.profile(), el = document.getElementById('stats'); if (!el) return;
+      if (!s) { el.innerHTML = '<p class="soft">Jogue uma partida com conta para ver suas estatísticas.</p>'; return; }
+      const rows = [['Partidas', s.games], ['Vitórias', s.wins], ['Pontos', s.points], ['Acertos', (s.rounds ? Math.round(100 * s.correct / s.rounds) : 0) + '%'], ['Votos recebidos', s.votes]];
+      el.innerHTML = `<div class="card"><p>${esc(s.avatar)} <b>${esc(s.nick)}</b></p><ul class="list">${rows.map(([k, v]) => `<li><span class="grow">${k}</span><span class="pts">${v}</span></li>`).join('')}</ul></div>
+        <div class="card"><h3>Conquistas</h3><ul class="list">${BADGES.map(([n, d, ok]) => `<li><span class="av">${ok(s) ? '🏅' : '🔒'}</span><span class="grow"><b>${n}</b><br><span class="soft">${d}</span></span></li>`).join('')}</ul></div>
+        <div class="card"><h3>Últimas partidas</h3><ul class="list">${history.map(h => `<li><span class="grow">${new Date(h.at).toLocaleDateString('pt-BR')} · ${h.players} jogadores ${h.won ? '· vitória' : ''}</span><span class="pts">${h.score} pts</span></li>`).join('')}</ul></div>`;
+    }
+  } catch (e) { toast(screen === 'admin' ? e.message : 'Não foi possível carregar.'); }
+}
+function drawWords() {
+  const q = (document.getElementById('search')?.value || '').toLowerCase();
+  document.getElementById('words').innerHTML = (S.words || []).filter(w => w.word.toLowerCase().includes(q)).slice(0, 40)
+    .map(w => `<li><span class="grow"><b>${esc(w.word)}</b>${w.active === false ? ' · desativada' : ''}<br><span class="soft">${esc(w.def)}</span></span><button class="ghost small" data-edit="${esc(w.id)}">Editar</button></li>`).join('');
+}
+
+function tick() {
+  const r = S.room; if (!r || !r.deadline || r.status === 'lobby' || r.status === 'finished') return;
+  const total = r.status === 'writing' ? r.settings.answerTime : r.status === 'voting' ? r.settings.voteTime : 30;
+  const left = Math.max(0, (r.deadline - B.now()) / 1000), secs = Math.ceil(left);
+  const el = document.getElementById('secs');
+  if (el) {
+    el.textContent = secs + 's';
+    document.getElementById('fill').style.width = Math.min(100, 100 * left / total) + '%';
+    document.getElementById('timer').classList.toggle('low', secs <= 10 && r.status !== 'reveal');
+  }
+  if (secs <= 5 && secs > 0 && S.lastTick !== secs && r.status !== 'reveal') { S.lastTick = secs; beep(880); }
+  // Prazo vencido: pede ao servidor para avançar (anfitrião primeiro, os demais de reserva).
+  const delay = 1700 + (r.hostUid === B.uid() ? 0 : 1000 + 300 * r.players[B.uid()].order);
+  if (B.now() > r.deadline + delay && Date.now() - S.lastAdvance > 3000) {
+    S.lastAdvance = Date.now();
+    B.call('advance', { code: r.code, round: r.round, status: r.status }).catch(() => {});
+  }
+}
+
+function readProfile() {
+  const nick = (document.getElementById('nick')?.value || '').trim();
+  if (nick.length < 2) { toast('Escolha um apelido com pelo menos 2 letras.'); return null; }
+  prefs.nick = nick; save('nick', nick);
+  return { nick, avatar: prefs.avatar };
+}
+const val = id => document.getElementById(id)?.value;
+
+$app.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, code = S.code;
+  if (d.go) return go(d.go);
+  if (d.avatar) { prefs.avatar = d.avatar; save('avatar', d.avatar); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if (d.opt) { S.choice = d.opt; $app.querySelectorAll('[data-opt]').forEach(x => x.setAttribute('aria-pressed', x === b)); $app.querySelector('[data-do="vote"]').disabled = false; return; }
+  if (d.edit) { const w = S.words.find(x => x.id === d.edit); WORD_FIELDS.forEach(([k]) => document.getElementById('w-' + k).value = w[k]); document.getElementById('w-active').value = w.active === false ? '0' : '1'; document.getElementById('w-word').scrollIntoView(); return; }
+  if (d.kick) return act('kick', { code, target: d.kick });
+  if (d.joincode) { const p = readProfile(); if (!p) return; const res = await act('joinRoom', { ...p, code: d.joincode }); if (res) enter(res.code); return; }
+  beep(660);
+  if (d.do === 'create') {
+    const p = readProfile(); if (!p) return;
+    b.disabled = true;
+    const res = await act('createRoom', { ...p, visibility: val('visibility'), rounds: +val('rounds'), answerTime: +val('answerTime'), voteTime: +val('voteTime'), maxPlayers: +val('maxPlayers'), bots: +val('bots') || 0 });
+    b.disabled = false; if (res) enter(res.code);
+  }
+  if (d.do === 'saveword') {
+    const w = Object.fromEntries(WORD_FIELDS.map(([k]) => [k, val('w-' + k)]));
+    if (await act('adminSaveWord', { ...w, active: val('w-active') === '1' })) { toast('Palavra salva.'); S.key = ''; render(); }
+  }
+  if (d.do === 'join') { const p = readProfile(); if (!p) return; const res = await act('joinRoom', { ...p, code: val('code') }); if (res) enter(res.code); }
+  if (d.do === 'ready') act('setReady', { code, ready: !S.room.players[B.uid()].ready });
+  if (d.do === 'start') act('startGame', { code });
+  if (d.do === 'answer') act('submitAnswer', { code, text: val('answer') });
+  if (d.do === 'vote') act('submitVote', { code, option: S.choice });
+  if (d.do === 'next') act('advance', { code, round: S.room.round, status: 'reveal' });
+  if (d.do === 'rematch') act('rematch', { code });
+  if (d.do === 'leave') {
+    // Durante a partida, sair pede um segundo toque.
+    if (S.room.status !== 'lobby' && S.room.status !== 'finished' && !d.sure) { d.sure = 1; b.textContent = 'Toque de novo para sair'; return; }
+    await act('leave', { code }); go('home', true);
+  }
+  if (d.do === 'copy') { try { await navigator.clipboard.writeText(code); toast('Código copiado.'); } catch { toast('Copie o código: ' + code); } }
+  if (d.do === 'share') navigator.share({ title: 'Entre Palavras', text: `Jogue comigo! Código da sala: ${code}`, url: location.origin + location.pathname + '#' + code }).catch(() => {});
+  if (d.do === 'signin') { try { await B.signIn(); S.key = ''; render(); } catch (err) { toast(err.message); } }
+  if (d.do === 'signout') { await B.signOut(); S.key = ''; render(); }
+});
+$app.addEventListener('input', e => { if (e.target.id === 'search') drawWords(); if (e.target.id === 'answer') S.draft = e.target.value; if (e.target.id === 'nick') prefs.nick = e.target.value; });
+$app.addEventListener('change', e => {
+  const { id, value } = e.target;
+  if (id === 'sound') { prefs.sound = value === '1'; save('sound', prefs.sound); beep(660, 880); }
+  if (id === 'theme') { prefs.theme = value; save('theme', value); theme(); }
+  if (id === 'rank') { S.rank = value; fill(); }
+});
+
+theme();
+try {
+  await B.init();
+  setInterval(tick, 250);
+  const code = load('room', null), invite = location.hash.slice(1);
+  if (invite === 'admin' && !B.demo) go('admin');
+  else if (code && !B.demo && (!invite || invite.toUpperCase() === code)) enter(code); // volta para a sala após recarregar
+  else go(/^[A-Za-z0-9]{6}$/.test(invite) ? 'join' : 'home');
+} catch (e) { $app.innerHTML = `<div class="card stack"><h2>Não foi possível abrir o jogo</h2><p>${esc(e.message)}</p></div>`; }
+})();
+
+</script>
+</body>
+</html>
